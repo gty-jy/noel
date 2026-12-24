@@ -8361,7 +8361,12 @@ window.noelSfx = noelSfx;
     const root = document.documentElement;
     const request = root.requestFullscreen || root.webkitRequestFullscreen;
     const wechat = /MicroMessenger/i.test(navigator.userAgent);
-    if (!request || wechat) { btn.hidden = true; return; }
+    // Installed PWA (standalone): the window is already full screen without browser
+    // bars. Calling the Fullscreen API here would only trigger the system
+    // "exit full screen" hint, so neither the button nor auto-fullscreen is used.
+    const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator.standalone === true;
+    if (!request || wechat || standalone) { btn.hidden = true; return; }
     const active = () => Boolean(document.fullscreenElement || document.webkitFullscreenElement);
     // 设置：全屏后是否显示"退出全屏"按钮。true = 保留按钮并显示"退出全屏"。
     // 浏览器自己弹出的"退出全屏"系统提示由浏览器控制，网页无法关闭。
