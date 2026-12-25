@@ -8526,6 +8526,33 @@ window.noelSfx = noelSfx;
     window.addEventListener('keydown', autoEnter, opts);
   })();
 
+  // iPhone / iPad Safari hint: add to home screen for an app-like full screen
+  // (iOS Safari has no element Fullscreen API and no such system toast).
+  (() => {
+    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator.standalone === true;
+    if (!ios || standalone) return;
+    try { if (sessionStorage.getItem('noelIosHint') === '1') return; } catch (error) { /* ignore */ }
+    const tip = document.createElement('div');
+    tip.id = 'ios-home-tip';
+    tip.style.cssText = 'position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;max-width:92vw;padding:8px 12px;border-radius:10px;background:#171019e6;border:1px solid #c68da766;color:#ffd9ea;font:500 12px "Noto Serif SC",serif;line-height:1.4;box-shadow:0 4px 18px #000a;';
+    const text = document.createElement('span');
+    text.textContent = 'iPhone/iPad：点浏览器底部“分享” → “添加到主屏幕”，从桌面图标打开可像 App 一样全屏使用';
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.setAttribute('aria-label', '知道了');
+    close.textContent = '×';
+    close.style.cssText = 'flex:none;border:0;background:transparent;color:#ffc2da;font-size:18px;line-height:1;cursor:pointer;padding:0 2px;';
+    close.addEventListener('click', () => {
+      tip.remove();
+      try { sessionStorage.setItem('noelIosHint', '1'); } catch (error) { /* ignore */ }
+    });
+    tip.append(text, close);
+    document.body.appendChild(tip);
+  })();
+
   window.noelMusic = {
     startPrelude,
     startFromGate(muted = false) {
